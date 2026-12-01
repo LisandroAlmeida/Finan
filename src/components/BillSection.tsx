@@ -6,12 +6,13 @@ type AccountOption = { id: string; name: string };
 
 type Bill = {
   id: string;
+  month: string;
   plannedAmount: string;
   actualAmount: string | null;
   paidAt: string | null;
   paid: boolean;
   informational: boolean;
-  account: { bank: string; name: string } | null;
+  account: { bank: string; name: string; dueDay: number | null } | null;
 };
 
 export function BillSection({
