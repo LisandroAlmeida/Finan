@@ -5,15 +5,17 @@ import { useState, useTransition } from "react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { BankBadge } from "@/components/BankBadge";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { billDueDate, isPaidLate } from "@/lib/bill-due";
 
 type Bill = {
   id: string;
+  month: string;
   plannedAmount: string;
   actualAmount: string | null;
   paidAt: string | null;
   paid: boolean;
   informational: boolean;
-  account: { bank: string; name: string } | null;
+  account: { bank: string; name: string; dueDay: number | null } | null;
 };
 
 export function BillRow({
@@ -44,6 +46,9 @@ export function BillRow({
       await deleteBill(bill.id);
     });
   };
+
+  const dueDate = billDueDate(bill.month, bill.account?.dueDay);
+  const paidLate = !bill.informational && bill.paid && isPaidLate(bill.paidAt, dueDate);
 
   if (editing) {
     return (
@@ -136,6 +141,14 @@ export function BillRow({
         ) : (
           <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300">
             Em aberto
+          </span>
+        )}
+        {paidLate && dueDate && (
+          <span
+            title={`Vencimento em ${formatDate(dueDate)}, pago em ${formatDate(bill.paidAt!)}`}
+            className="ml-1 whitespace-nowrap rounded-full bg-orange-100 px-2 py-0.5 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"
+          >
+            com atraso · venc. {formatDate(dueDate).slice(0, 5)}
           </span>
         )}
       </td>
